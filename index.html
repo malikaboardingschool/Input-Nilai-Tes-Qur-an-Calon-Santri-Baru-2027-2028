@@ -21,7 +21,7 @@
   .num{width:24px;height:24px;border-radius:50%;background:var(--pri);color:#fff;font-size:12px;display:inline-grid;place-items:center;flex:none}
   label.l{display:block;font-size:12px;font-weight:600;color:var(--muted);margin:12px 0 6px;text-transform:uppercase;letter-spacing:.03em}
   label.l:first-of-type{margin-top:0}
-  input[type=text],select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff;color:inherit}
+  input[type=text],input[inputmode],select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff;color:inherit}
   input:focus,select:focus,textarea:focus{outline:2px solid var(--pri);outline-offset:-1px;border-color:transparent}
   .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--bg);padding:4px;border-radius:12px}
   .seg button{border:0;background:transparent;padding:10px;border-radius:9px;font:inherit;font-weight:600;color:var(--muted);cursor:pointer}
@@ -49,6 +49,9 @@
   .btn:disabled{opacity:.5;cursor:not-allowed}
   .warn{margin-top:8px;font-size:13px;color:#8a6200;background:#fdf3d8;padding:8px 10px;border-radius:8px;display:none}
   .crit{margin-top:14px}
+  .juzin{display:flex;align-items:center;gap:10px}
+  .juzin input{max-width:120px;font-size:18px;font-weight:600;text-align:center}
+  .juzin span{color:var(--muted)}
   .crit:first-of-type{margin-top:0}
   .crit .t{font-weight:600;margin-bottom:6px}
   .scores{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
@@ -127,16 +130,14 @@
     <h2><span class="num">1</span>Penguji</h2>
     <label class="l" for="penguji">Nama Penguji</label>
     <input type="text" id="penguji" placeholder="Contoh: Ust. Ahmad" autocomplete="name">
-    <label class="l" for="kode" style="margin-top:12px">Kode Akses</label>
-    <input type="password" id="kode" placeholder="Dari panitia" autocomplete="off">
   </section>
 
   <section class="card">
     <h2><span class="num">2</span>Peserta <span class="prog" id="prog"></span></h2>
     <label class="l">Putra / Putri</label>
     <div class="seg" id="gender">
-      <button type="button" data-v="Putra">Putra</button>
       <button type="button" data-v="Putri">Putri</button>
+      <button type="button" data-v="Putra">Putra</button>
     </div>
     <label class="l" for="ruang">Ruang</label>
     <select id="ruang"></select>
@@ -155,13 +156,16 @@
 
   <section class="card">
     <h2><span class="num">3</span>Nilai Tahfiz</h2>
-    <div class="crit"><div class="t">Jumlah Hafalan yang Dimiliki</div><div class="scores" data-k="jh"></div></div>
+    <div class="crit">
+      <div class="t">Jumlah Hafalan yang Dimiliki</div>
+      <div class="juzin"><input type="text" id="jh" inputmode="decimal" placeholder="0" autocomplete="off"><span>juz</span></div>
+    </div>
     <div class="crit">
       <div class="t">Juz yang Diuji</div>
       <select id="juz"></select>
     </div>
     <div class="crit"><div class="t">Kelancaran Hafalan</div><div class="scores" data-k="kh"></div></div>
-    <div class="sub"><span>Nilai Tahfiz (rata-rata)</span><b id="vTahfiz">–</b></div>
+    <div class="sub"><span>Nilai Tahfiz (Kelancaran Hafalan)</span><b id="vTahfiz">–</b></div>
   </section>
 
   <section class="card">
@@ -199,7 +203,7 @@ async function call(action, data) {
     res = await fetch(API_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action, kode: store.get('kode') || '', data: data || {} })
+      body: JSON.stringify({ action, data: data || {} })
     });
   } catch (e) {
     throw new Error('Tidak bisa terhubung ke server. Periksa internet.');
@@ -243,9 +247,6 @@ function build() {
   const pg = $('penguji');
   pg.value = store.get('penguji') || '';
   pg.addEventListener('input', () => { store.set('penguji', pg.value.trim()); updateSum(); });
-  const kd = $('kode');
-  kd.value = store.get('kode') || '';
-  kd.addEventListener('change', () => { store.set('kode', kd.value.trim()); load(); });
 
   S.g = store.get('g') || 'Putra';
   S.ruang = store.get('ruang') || '';
@@ -272,6 +273,11 @@ function build() {
   });
   $('juz').innerHTML = '<option value="">— Pilih juz —</option>' +
     Array.from({length: 30}, (_, i) => `<option value="${30 - i}">Juz ${30 - i}</option>`).join('');
+  $('jh').addEventListener('input', e => {
+    const v = e.target.value.trim().replace(',', '.');
+    S.form.jh = v === '' ? undefined : Number(v);
+    updateSum();
+  });
   $('juz').addEventListener('change', e => { S.form.juz = e.target.value; updateSum(); });
   $('catatan').addEventListener('input', e => { S.form.catatan = e.target.value; });
 }
@@ -332,13 +338,14 @@ function renderForm() {
     box.querySelectorAll('button').forEach(b => b.classList.toggle('on', Number(b.dataset.v) === S.form[box.dataset.k]));
   });
   $('juz').value = S.form.juz || '';
+  $('jh').value = S.form.jh == null || S.form.jh === '' ? '' : String(S.form.jh).replace('.', ',');
   $('catatan').value = S.form.catatan || '';
   updateSum();
 }
 
 function calc() {
   const f = S.form;
-  const tahfiz = f.jh && f.kh ? (f.jh + f.kh) / 2 : null;
+  const tahfiz = f.kh ? f.kh : null;
   const baca = f.kb && f.mh ? (f.kb + f.mh) / 2 : null;
   const akhir = tahfiz != null && baca != null ? Math.round((tahfiz + baca) / 2 * 10) / 10 : null;
   return { tahfiz, baca, akhir };
@@ -356,7 +363,7 @@ function missing() {
   const f = S.form, m = [];
   if (!$('penguji').value.trim()) m.push('nama penguji');
   if (!S.id) m.push('peserta');
-  if (!f.jh) m.push('jumlah hafalan');
+  if (!(f.jh >= 0 && f.jh <= 30)) m.push('jumlah hafalan (angka 0–30 juz)');
   if (!f.juz) m.push('juz yang diuji');
   if (!f.kh) m.push('kelancaran hafalan');
   if (!f.kb) m.push('kelancaran baca');
