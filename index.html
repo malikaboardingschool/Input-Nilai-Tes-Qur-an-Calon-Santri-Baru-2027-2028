@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Input Nilai Lisan Qur'an</title>
+<style>
+  :root{
+    --bg:#f4f6f3; --card:#fff; --ink:#1c2b22; --muted:#66756b; --line:#dde3dc;
+    --pri:#0f5132; --pri-2:#e3f0e8; --acc:#b8860b; --err:#b42318; --ok:#14804a;
+    --r:14px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.4}
+  header{background:var(--pri);color:#fff;padding:18px 16px 22px}
+  header h1{margin:0;font-size:19px;font-weight:650}
+  header p{margin:4px 0 0;opacity:.8;font-size:13px}
+  main{max-width:760px;margin:-12px auto 0;padding:0 12px 150px}
+  .card{background:var(--card);border-radius:var(--r);padding:16px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+  .card h2{margin:0 0 12px;font-size:15px;display:flex;align-items:center;gap:8px}
+  .num{width:24px;height:24px;border-radius:50%;background:var(--pri);color:#fff;font-size:12px;display:inline-grid;place-items:center;flex:none}
+  label.l{display:block;font-size:12px;font-weight:600;color:var(--muted);margin:12px 0 6px;text-transform:uppercase;letter-spacing:.03em}
+  label.l:first-of-type{margin-top:0}
+  input[type=text],select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff;color:inherit}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--pri);outline-offset:-1px;border-color:transparent}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--bg);padding:4px;border-radius:12px}
+  .seg button{border:0;background:transparent;padding:10px;border-radius:9px;font:inherit;font-weight:600;color:var(--muted);cursor:pointer}
+  .seg button.on{background:#fff;color:var(--pri);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+  .names{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:10px;margin-top:8px}
+  .names button{display:flex;width:100%;align-items:center;gap:10px;text-align:left;border:0;border-bottom:1px solid var(--line);background:#fff;padding:10px 12px;font:inherit;cursor:pointer;color:inherit}
+  .names button:last-child{border-bottom:0}
+  .names button:hover{background:#fafbf9}
+  .names button.on{background:var(--pri-2)}
+  .names .no{width:26px;color:var(--muted);font-variant-numeric:tabular-nums;font-size:13px}
+  .names .nm{flex:1}
+  .tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--bg);color:var(--muted)}
+  .tag.SMA{background:#fdf3d8;color:#8a6200}
+  .tag.SMP{background:#e0ecfb;color:#1d4f91}
+  .done{color:var(--ok);font-size:12px;font-weight:600;white-space:nowrap}
+  .empty{padding:16px;color:var(--muted);text-align:center;font-size:14px}
+  .sel{display:none;margin-top:12px;padding:12px;border-radius:12px;background:var(--pri-2);gap:10px;align-items:flex-start}
+  .sel.show{display:flex}
+  .sel .info{flex:1}
+  .sel .big{font-weight:700;font-size:16px}
+  .sel .meta{font-size:13px;color:var(--muted);margin-top:4px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .btn{border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:600;cursor:pointer}
+  .btn.ghost{background:#fff;color:var(--pri);border:1px solid var(--line)}
+  .btn.pri{background:var(--pri);color:#fff}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .warn{margin-top:8px;font-size:13px;color:#8a6200;background:#fdf3d8;padding:8px 10px;border-radius:8px;display:none}
+  .crit{margin-top:14px}
+  .crit:first-of-type{margin-top:0}
+  .crit .t{font-weight:600;margin-bottom:6px}
+  .scores{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .scores button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 4px;font:inherit;cursor:pointer;color:inherit}
+  .scores b{display:block;font-size:18px}
+  .scores small{font-size:11px;color:var(--muted)}
+  .scores button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+  .scores button.on small{color:#cfe5d7}
+  .sub{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);display:flex;justify-content:space-between;font-size:14px;color:var(--muted)}
+  .sub b{color:var(--ink)}
+  .bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+  .bar .in{max-width:760px;margin:0 auto;display:flex;gap:12px;align-items:center}
+  .bar .sum{flex:1;display:flex;gap:16px;font-size:12px;color:var(--muted)}
+  .bar .sum b{display:block;font-size:18px;color:var(--ink);font-variant-numeric:tabular-nums}
+  .bar .sum .fin b{color:var(--pri)}
+  .bar .btn{padding:13px 22px}
+  .toast{position:fixed;left:50%;top:16px;transform:translate(-50%,-140%);transition:transform .25s;background:var(--ink);color:#fff;padding:11px 16px;border-radius:10px;font-size:14px;z-index:50;max-width:90vw}
+  .toast.show{transform:translate(-50%,0)}
+  .toast.err{background:var(--err)}
+  .toast.ok{background:var(--ok)}
+  dialog{border:0;border-radius:var(--r);padding:20px;width:min(420px,92vw)}
+  dialog::backdrop{background:rgba(0,0,0,.4)}
+  dialog h3{margin:0 0 4px}
+  dialog p{margin:0 0 12px;color:var(--muted);font-size:13px}
+  .row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+  .loading{padding:40px;text-align:center;color:var(--muted)}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .link{background:none;border:0;color:#fff;opacity:.85;font:inherit;font-size:13px;cursor:pointer;text-decoration:underline}
+  .prog{font-size:12px;color:var(--muted);margin-left:auto;font-weight:500}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div>
+      <h1>Ujian Lisan Al-Qur'an</h1>
+      <p>Seleksi Santri Baru · Input Nilai Penguji</p>
+    </div>
+    <button class="link" id="btnReload" type="button">Muat ulang data</button>
+  </div>
+</header>
+
+<main id="app"></main>
+
+<div class="bar" id="bar" hidden>
+  <div class="in">
+    <div class="sum">
+      <div>Tahfiz<b id="sTahfiz">–</b></div>
+      <div>Baca<b id="sBaca">–</b></div>
+      <div class="fin">Nilai Akhir<b id="sAkhir">–</b></div>
+    </div>
+    <button class="btn pri" id="btnSave" type="button" disabled>Simpan</button>
+  </div>
+</div>
+
+<dialog id="dlgFix">
+  <h3>Perbaiki Data Peserta</h3>
+  <p>Perubahan langsung tersimpan ke sheet Peserta dan dicatat di Log Koreksi.</p>
+  <label class="l" for="fixNama">Nama</label>
+  <input type="text" id="fixNama" autocomplete="off">
+  <label class="l">Jenjang</label>
+  <div class="seg" id="fixJenjang">
+    <button type="button" data-v="SMP">SMP</button>
+    <button type="button" data-v="SMA">SMA</button>
+  </div>
+  <div class="row">
+    <button class="btn ghost" type="button" id="fixCancel">Batal</button>
+    <button class="btn pri" type="button" id="fixSave">Simpan Perbaikan</button>
+  </div>
+</dialog>
+
+<div class="toast" id="toast"></div>
+
+<template id="tpl">
+  <section class="card">
+    <h2><span class="num">1</span>Penguji</h2>
+    <label class="l" for="penguji">Nama Penguji</label>
+    <input type="text" id="penguji" placeholder="Contoh: Ust. Ahmad" autocomplete="name">
+    <label class="l" for="kode" style="margin-top:12px">Kode Akses</label>
+    <input type="password" id="kode" placeholder="Dari panitia" autocomplete="off">
+  </section>
+
+  <section class="card">
+    <h2><span class="num">2</span>Peserta <span class="prog" id="prog"></span></h2>
+    <label class="l">Putra / Putri</label>
+    <div class="seg" id="gender">
+      <button type="button" data-v="Putra">Putra</button>
+      <button type="button" data-v="Putri">Putri</button>
+    </div>
+    <label class="l" for="ruang">Ruang</label>
+    <select id="ruang"></select>
+    <label class="l" for="cari">Nama</label>
+    <input type="text" id="cari" placeholder="Cari nama…" autocomplete="off">
+    <div class="names" id="names"></div>
+    <div class="sel" id="sel">
+      <div class="info">
+        <div class="big" id="selNama"></div>
+        <div class="meta"><span class="tag" id="selJenjang"></span><span id="selMeta"></span></div>
+      </div>
+      <button class="btn ghost" type="button" id="btnFix">Perbaiki</button>
+    </div>
+    <div class="warn" id="warn"></div>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">3</span>Nilai Tahfiz</h2>
+    <div class="crit"><div class="t">Jumlah Hafalan yang Dimiliki</div><div class="scores" data-k="jh"></div></div>
+    <div class="crit">
+      <div class="t">Juz yang Diuji</div>
+      <select id="juz"></select>
+    </div>
+    <div class="crit"><div class="t">Kelancaran Hafalan</div><div class="scores" data-k="kh"></div></div>
+    <div class="sub"><span>Nilai Tahfiz (rata-rata)</span><b id="vTahfiz">–</b></div>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">4</span>Nilai Baca Qur'an</h2>
+    <div class="crit"><div class="t">Kelancaran Baca Qur'an</div><div class="scores" data-k="kb"></div></div>
+    <div class="crit"><div class="t">Makharijul Huruf</div><div class="scores" data-k="mh"></div></div>
+    <div class="sub"><span>Nilai Baca Qur'an (rata-rata)</span><b id="vBaca">–</b></div>
+    <label class="l" for="catatan" style="margin-top:14px">Catatan (opsional)</label>
+    <textarea id="catatan" rows="2" placeholder="Catatan penguji…"></textarea>
+  </section>
+</template>
+
+<script>
+/* ============ PENGATURAN ============
+   Tempel URL Web App Apps Script (berakhiran /exec) di bawah ini. */
+const API_URL = 'https://script.google.com/macros/s/AKfycbz_SxY9vLFaEP3iedfyvgU4zkHOH-iUfNPnsFkQsHKho64udThpH5zkKuOGqeNyLSvC4A/exec';
+/* ==================================== */
+
+const SKOR = [[90,'Sangat Baik'],[80,'Baik'],[60,'Cukup'],[20,'Kurang']];
+const S = { peserta: [], nilai: {}, g: 'Putra', ruang: '', id: null, form: {}, fixJ: 'SMP', busy: false };
+const $ = id => document.getElementById(id);
+const store = {
+  get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }
+};
+
+async function call(action, data) {
+  if (window.MOCK) return window.MOCK[action](data);
+  if (!/^https:\/\/script\.google\.com\//.test(API_URL)) {
+    throw new Error('API_URL belum diisi di index.html.');
+  }
+  let res;
+  try {
+    // Content-Type text/plain agar tidak perlu preflight CORS
+    res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action, kode: store.get('kode') || '', data: data || {} })
+    });
+  } catch (e) {
+    throw new Error('Tidak bisa terhubung ke server. Periksa internet.');
+  }
+  const j = await res.json().catch(() => null);
+  if (!j) throw new Error('Respons server tidak valid. Periksa URL & pengaturan deploy.');
+  if (!j.ok) throw new Error(j.error);
+  return j.data;
+}
+
+function toast(msg, type) {
+  const t = $('toast');
+  t.textContent = msg; t.className = 'toast show ' + (type || '');
+  clearTimeout(toast.h); toast.h = setTimeout(() => t.className = 'toast', 3200);
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt = v => v == null ? '–' : (Math.round(v * 10) / 10).toString().replace('.', ',');
+const ruangNo = r => parseInt(String(r).replace(/\D/g, ''), 10) || 0;
+
+async function load() {
+  $('names').innerHTML = '<div class="empty">Memuat data peserta…</div>';
+  try {
+    const d = await call('getData');
+    S.peserta = d.peserta; S.nilai = d.nilai || {};
+    if (S.id && !cur()) S.id = null;
+    renderRuang(); renderNames(); renderSel();
+    return true;
+  } catch (e) {
+    S.peserta = []; renderRuang();
+    $('prog').textContent = '';
+    $('names').innerHTML = '<div class="empty">Gagal memuat data: ' + esc(e.message || e) + '</div>';
+    return false;
+  }
+}
+
+function build() {
+  $('app').innerHTML = '';
+  $('app').appendChild($('tpl').content.cloneNode(true));
+  $('bar').hidden = false;
+
+  const pg = $('penguji');
+  pg.value = store.get('penguji') || '';
+  pg.addEventListener('input', () => { store.set('penguji', pg.value.trim()); updateSum(); });
+  const kd = $('kode');
+  kd.value = store.get('kode') || '';
+  kd.addEventListener('change', () => { store.set('kode', kd.value.trim()); load(); });
+
+  S.g = store.get('g') || 'Putra';
+  S.ruang = store.get('ruang') || '';
+  $('gender').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    S.g = b.dataset.v; store.set('g', S.g); S.ruang = ''; select(null);
+    renderRuang(); renderNames();
+  });
+  $('ruang').addEventListener('change', e => {
+    S.ruang = e.target.value; store.set('ruang', S.ruang); select(null); renderNames();
+  });
+  $('cari').addEventListener('input', renderNames);
+  $('names').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (b) select(b.dataset.id);
+  });
+  $('btnFix').addEventListener('click', openFix);
+
+  document.querySelectorAll('.scores').forEach(box => {
+    box.innerHTML = SKOR.map(([v, l]) => `<button type="button" data-v="${v}"><b>${v}</b><small>${l}</small></button>`).join('');
+    box.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      S.form[box.dataset.k] = Number(b.dataset.v); renderForm();
+    });
+  });
+  $('juz').innerHTML = '<option value="">— Pilih juz —</option>' +
+    Array.from({length: 30}, (_, i) => `<option value="${30 - i}">Juz ${30 - i}</option>`).join('');
+  $('juz').addEventListener('change', e => { S.form.juz = e.target.value; updateSum(); });
+  $('catatan').addEventListener('input', e => { S.form.catatan = e.target.value; });
+}
+
+function renderRuang() {
+  if (!$('ruang')) return;
+  document.querySelectorAll('#gender button').forEach(b => b.classList.toggle('on', b.dataset.v === S.g));
+  const list = [...new Set(S.peserta.filter(p => p.g === S.g).map(p => p.ruang))].sort((a, b) => ruangNo(a) - ruangNo(b));
+  if (!list.includes(S.ruang)) S.ruang = list[0] || '';
+  $('ruang').innerHTML = list.map(r => {
+    const ps = S.peserta.filter(p => p.g === S.g && p.ruang === r);
+    const jj = [...new Set(ps.map(p => p.jenjang))].join('/');
+    return `<option value="${esc(r)}" ${r === S.ruang ? 'selected' : ''}>${esc(r)} · ${jj} · ${ps.length} peserta</option>`;
+  }).join('');
+}
+
+function renderNames() {
+  if (!$('names')) return;
+  const q = $('cari').value.trim().toUpperCase();
+  const all = S.peserta.filter(p => p.g === S.g && p.ruang === S.ruang).sort((a, b) => a.no - b.no);
+  const list = all.filter(p => !q || p.nama.toUpperCase().includes(q));
+  const done = all.filter(p => S.nilai[p.id]).length;
+  $('prog').textContent = all.length ? `${done}/${all.length} sudah dinilai` : '';
+  $('names').innerHTML = list.length ? list.map(p => {
+    const n = S.nilai[p.id];
+    return `<button type="button" data-id="${esc(p.id)}" class="${p.id === S.id ? 'on' : ''}">
+      <span class="no">${p.no}</span><span class="nm">${esc(p.nama)}</span>
+      ${n ? `<span class="done">✓ ${fmt(n.akhir)}</span>` : ''}
+      <span class="tag ${esc(p.jenjang)}">${esc(p.jenjang)}</span></button>`;
+  }).join('') : '<div class="empty">Tidak ada nama yang cocok.</div>';
+}
+
+function select(id) {
+  S.id = id;
+  const n = id && S.nilai[id];
+  S.form = n ? { jh: n.jh, kh: n.kh, kb: n.kb, mh: n.mh, juz: n.juz, catatan: n.catatan || '' } : {};
+  renderNames(); renderSel(); renderForm();
+}
+
+function cur() { return S.peserta.find(p => p.id === S.id); }
+
+function renderSel() {
+  if (!$('sel')) return;
+  const p = cur(), n = p && S.nilai[p.id];
+  $('sel').classList.toggle('show', !!p);
+  if (p) {
+    $('selNama').textContent = p.nama;
+    $('selJenjang').textContent = p.jenjang;
+    $('selJenjang').className = 'tag ' + p.jenjang;
+    $('selMeta').textContent = `${p.g} · ${p.ruang} · No. ${p.no}`;
+  }
+  $('warn').style.display = n ? 'block' : 'none';
+  if (n) $('warn').textContent = `Sudah dinilai oleh ${n.penguji} (${n.waktu}). Menyimpan lagi akan menimpa nilai lama.`;
+}
+
+function renderForm() {
+  document.querySelectorAll('.scores').forEach(box => {
+    box.querySelectorAll('button').forEach(b => b.classList.toggle('on', Number(b.dataset.v) === S.form[box.dataset.k]));
+  });
+  $('juz').value = S.form.juz || '';
+  $('catatan').value = S.form.catatan || '';
+  updateSum();
+}
+
+function calc() {
+  const f = S.form;
+  const tahfiz = f.jh && f.kh ? (f.jh + f.kh) / 2 : null;
+  const baca = f.kb && f.mh ? (f.kb + f.mh) / 2 : null;
+  const akhir = tahfiz != null && baca != null ? Math.round((tahfiz + baca) / 2 * 10) / 10 : null;
+  return { tahfiz, baca, akhir };
+}
+
+function updateSum() {
+  const c = calc();
+  $('vTahfiz').textContent = $('sTahfiz').textContent = fmt(c.tahfiz);
+  $('vBaca').textContent = $('sBaca').textContent = fmt(c.baca);
+  $('sAkhir').textContent = fmt(c.akhir);
+  $('btnSave').disabled = S.busy;
+}
+
+function missing() {
+  const f = S.form, m = [];
+  if (!$('penguji').value.trim()) m.push('nama penguji');
+  if (!S.id) m.push('peserta');
+  if (!f.jh) m.push('jumlah hafalan');
+  if (!f.juz) m.push('juz yang diuji');
+  if (!f.kh) m.push('kelancaran hafalan');
+  if (!f.kb) m.push('kelancaran baca');
+  if (!f.mh) m.push('makharijul huruf');
+  return m;
+}
+
+async function save() {
+  const m = missing();
+  if (m.length) return toast('Lengkapi: ' + m.join(', '), 'err');
+  const p = cur();
+  if (S.nilai[p.id] && !confirm(`${p.nama} sudah dinilai. Timpa nilai lama?`)) return;
+  S.busy = true; $('btnSave').textContent = 'Menyimpan…'; updateSum();
+  try {
+    const penguji = $('penguji').value.trim();
+    const r = await call('simpanNilai', Object.assign({ id: p.id, penguji }, S.form));
+    S.nilai[p.id] = Object.assign({ penguji, waktu: 'baru saja' }, S.form, r);
+    toast(`Tersimpan: ${p.nama} · Nilai akhir ${fmt(r.akhir)}`, 'ok');
+    // pindah ke peserta berikutnya yang belum dinilai
+    const list = S.peserta.filter(x => x.g === S.g && x.ruang === S.ruang).sort((a, b) => a.no - b.no);
+    const next = list.find(x => x.no > p.no && !S.nilai[x.id]) || list.find(x => !S.nilai[x.id]);
+    $('cari').value = '';
+    select(next ? next.id : null);
+    window.scrollTo({ top: $('names').closest('.card').offsetTop - 8, behavior: 'smooth' });
+  } catch (e) {
+    toast('Gagal menyimpan: ' + (e.message || e), 'err');
+  } finally {
+    S.busy = false; $('btnSave').textContent = 'Simpan'; updateSum();
+  }
+}
+
+function openFix() {
+  const p = cur(); if (!p) return;
+  $('fixNama').value = p.nama;
+  S.fixJ = p.jenjang; renderFixJ();
+  $('dlgFix').showModal();
+}
+function renderFixJ() {
+  document.querySelectorAll('#fixJenjang button').forEach(b => b.classList.toggle('on', b.dataset.v === S.fixJ));
+}
+$('fixJenjang').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.fixJ = b.dataset.v; renderFixJ(); } });
+$('fixCancel').addEventListener('click', () => $('dlgFix').close());
+$('fixSave').addEventListener('click', async () => {
+  const p = cur(), penguji = $('penguji').value.trim();
+  if (!penguji) { $('dlgFix').close(); return toast('Isi nama penguji terlebih dulu.', 'err'); }
+  const btn = $('fixSave'); btn.disabled = true; btn.textContent = 'Menyimpan…';
+  try {
+    const r = await call('perbaikiPeserta', { id: p.id, nama: $('fixNama').value, jenjang: S.fixJ, penguji });
+    p.nama = r.nama; p.jenjang = r.jenjang;
+    $('dlgFix').close();
+    renderRuang(); renderNames(); renderSel();
+    toast('Data peserta diperbarui.', 'ok');
+  } catch (e) {
+    toast('Gagal: ' + (e.message || e), 'err');
+  } finally { btn.disabled = false; btn.textContent = 'Simpan Perbaikan'; }
+});
+
+$('btnSave').addEventListener('click', save);
+$('btnReload').addEventListener('click', async () => { if (await load()) toast('Data dimuat ulang.'); });
+build();
+load();
+</script>
+</body>
+</html>
