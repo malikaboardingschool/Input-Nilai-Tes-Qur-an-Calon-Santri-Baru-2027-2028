@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Input Nilai Lisan Qur'an</title>
+<title>Input Nilai Lisan Qur'an · Malika Islamic Boarding School</title>
 <style>
   :root{
     --bg:#f4f6f3; --card:#fff; --ink:#1c2b22; --muted:#66756b; --line:#dde3dc;
@@ -13,6 +13,7 @@
   *{box-sizing:border-box}
   body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.4}
   header{background:var(--pri);color:#fff;padding:18px 16px 22px}
+  header .school{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#f3d58a;margin-bottom:4px}
   header h1{margin:0;font-size:19px;font-weight:650}
   header p{margin:4px 0 0;opacity:.8;font-size:13px}
   main{max-width:760px;margin:-12px auto 0;padding:0 12px 150px}
@@ -87,6 +88,7 @@
 <header>
   <div class="top">
     <div>
+      <div class="school">Malika Islamic Boarding School</div>
       <h1>Ujian Lisan Al-Qur'an</h1>
       <p>Seleksi Santri Baru · Input Nilai Penguji</p>
     </div>
@@ -134,7 +136,7 @@
 
   <section class="card">
     <h2><span class="num">2</span>Peserta <span class="prog" id="prog"></span></h2>
-    <label class="l">Putra / Putri</label>
+    <label class="l">Putri / Putra</label>
     <div class="seg" id="gender">
       <button type="button" data-v="Putri">Putri</button>
       <button type="button" data-v="Putra">Putra</button>
@@ -272,6 +274,7 @@ function build() {
     });
   });
   $('juz').innerHTML = '<option value="">— Pilih juz —</option>' +
+    '<option value="0">0 juz (belum ada hafalan)</option>' +
     Array.from({length: 30}, (_, i) => `<option value="${30 - i}">Juz ${30 - i}</option>`).join('');
   $('jh').addEventListener('input', e => {
     const v = e.target.value.trim().replace(',', '.');
